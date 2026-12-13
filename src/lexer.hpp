@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include "diagnostic.hpp"
 using namespace std;
 
 enum TokenType{
@@ -37,6 +38,8 @@ enum TokenType{
     GTEQ
 };
 
+const char* tokenName(TokenType type);
+
 class Token{
     private:
         TokenType type;
@@ -46,9 +49,11 @@ class Token{
     public:
         Token(TokenType type, string attribute, pair<size_t,size_t> pos);
         // getters
-        TokenType get_type();
+        TokenType get_type() const;
         string& get_attribute();
-        pair<size_t,size_t> get_pos();
+        const string& get_attribute() const;
+        pair<size_t,size_t> get_pos() const;
+        SourceLocation get_location() const;
 };
 
 class Lexer{

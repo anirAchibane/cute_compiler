@@ -1,39 +1,8 @@
 #include <iostream>
 #include <string>
 #include <fstream>
-#include <unordered_map>
 #include "lexer.hpp"
 using namespace std;
-
-const unordered_map<TokenType, string> token_names = {
-    {ENDOF, "ENDOF"},
-    {NEWLINE, "NEWLINE"},
-    {NUMBER, "NUMBER"},
-    {IDENT, "IDENT"},
-    {STRING, "STRING"},
-    {INPUT, "INPUT"},
-    {LABEL, "LABEL"},
-    {GOTO, "GOTO"},
-    {PRINT, "PRINT"},
-    {LET, "LET"},
-    {IF, "IF"},
-    {THEN, "THEN"},
-    {ENDIF, "ENDIF"},
-    {WHILE, "WHILE"},
-    {REPEAT, "REPEAT"},
-    {ENDWHILE, "ENDWHILE"},
-    {EQ, "EQ"},
-    {PLUS, "PLUS"},
-    {MINUS, "MINUS"},
-    {ASTERISK, "ASTERISK"},
-    {SLASH, "SLASH"},
-    {EQEQ, "EQEQ"},
-    {NOTEQ, "NOTEQ"},
-    {LT, "LT"},
-    {LTEQ, "LTEQ"},
-    {GT, "GT"},
-    {GTEQ, "GTEQ"}
-};
 
 std::string read_file(const std::string& path) {
     std::ifstream file(path, std::ios::binary | std::ios::ate);
@@ -56,10 +25,10 @@ std::string read_file(const std::string& path) {
 void print_result(const vector<Token>& token_list){
     for (const Token& token: token_list){
         if (token.get_attribute() != ""){
-            cout << token_names.at(token.get_type()) << "(" << token.get_attribute() << ")" << endl;
+            cout << tokenName(token.get_type()) << "(" << token.get_attribute() << ")" << endl;
         }
         else{
-            cout << token_names.at(token.get_type()) << endl;
+            cout << tokenName(token.get_type()) << endl;
         }
     }
 }
@@ -70,8 +39,8 @@ void expect_types(const string& test, const vector<Token>& tokens, const vector<
     }
     for (size_t i = 0; i < expected.size(); ++i) {
         if (tokens[i].get_type() != expected[i]) {
-            throw runtime_error(test + " expected " + token_names.at(expected[i])
-                + " at token index " + to_string(i) + ", got " + token_names.at(tokens[i].get_type()));
+            throw runtime_error(test + " expected " + tokenName(expected[i])
+                + " at token index " + to_string(i) + ", got " + tokenName(tokens[i].get_type()));
         }
     }
 }

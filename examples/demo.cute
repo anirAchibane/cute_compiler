@@ -1,0 +1,13 @@
+INPUT n
+LET total = 0
+WHILE n > 0 REPEAT
+    LET total = total + n
+    LET n = n - 1
+ENDWHILE
+IF total == 6 THEN
+    PRINT "six"
+ENDIF
+GOTO done
+PRINT "skipped"
+LABEL done
+PRINT total

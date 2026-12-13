@@ -1,17 +1,47 @@
 #include <string>
-#include <iostream>
 #include <utility>
 #include "lexer.hpp"
 #include <cctype>
-#include <cstdlib>
 #include <vector>
 #include <cstdint>
 using namespace std;
 
+const char* tokenName(TokenType type) {
+    switch (type) {
+        case ENDOF: return "ENDOF";
+        case NEWLINE: return "NEWLINE";
+        case NUMBER: return "NUMBER";
+        case IDENT: return "IDENT";
+        case STRING: return "STRING";
+        case INPUT: return "INPUT";
+        case LABEL: return "LABEL";
+        case GOTO: return "GOTO";
+        case PRINT: return "PRINT";
+        case LET: return "LET";
+        case IF: return "IF";
+        case THEN: return "THEN";
+        case ENDIF: return "ENDIF";
+        case WHILE: return "WHILE";
+        case REPEAT: return "REPEAT";
+        case ENDWHILE: return "ENDWHILE";
+        case EQ: return "EQ";
+        case PLUS: return "PLUS";
+        case MINUS: return "MINUS";
+        case ASTERISK: return "ASTERISK";
+        case SLASH: return "SLASH";
+        case EQEQ: return "EQEQ";
+        case NOTEQ: return "NOTEQ";
+        case LT: return "LT";
+        case LTEQ: return "LTEQ";
+        case GT: return "GT";
+        case GTEQ: return "GTEQ";
+    }
+    throw std::logic_error("Unknown token type");
+}
 
 Token::Token(TokenType type, string attribute, pair<size_t,size_t> pos): type(type), attribute(attribute), pos(pos){};
 
-TokenType Token::get_type(){
+TokenType Token::get_type() const {
     return type;
 };
 
@@ -19,10 +49,17 @@ string& Token::get_attribute(){
     return attribute;
 };
 
-pair<size_t,size_t> Token::get_pos(){
+const string& Token::get_attribute() const {
+    return attribute;
+}
+
+pair<size_t,size_t> Token::get_pos() const {
     return pos;
 };
 
+SourceLocation Token::get_location() const {
+    return {pos.second, pos.first};
+}
 
 Lexer::Lexer(string source): source(source), cur_char(source.empty() ? '\0' : source[0]), cur_pos({0,0}), index(0){
     if (!source.empty() && cur_char == '\0'){
@@ -66,9 +103,7 @@ char Lexer::peek(){
 };
 
 void Lexer::abort(const string& message){
-    cerr << "Lexical error at source index " << index << ": " << message << "\n" <<
-        "line: " << cur_pos.second << ", col: " << cur_pos.first << endl;
-    std::exit(EXIT_FAILURE);
+    throw CompileError(message, {cur_pos.second, cur_pos.first});
 };
 
 void Lexer::ignore_char(){

@@ -1,0 +1,99 @@
+# Give RARS one integer from -5 to 5. Try 3, -3, and 0.
+# For either 3 or -3, the sum is 6 and there is 1 interior term.
+PRINT "CUTE # final test"
+INPUT n
+
+# Bound the loop and take the magnitude of the input.
+IF n >= -5 THEN
+    IF n <= 5 THEN
+        GOTO accepted
+    ENDIF
+ENDIF
+PRINT "Input must be between -5 and 5"
+GOTO done
+
+LABEL accepted
+LET magnitude = +n
+IF magnitude < 0 THEN
+    LET magnitude = -magnitude
+ENDIF
+
+# Sum the countdown and count terms strictly between 1 and the start.
+LET current = magnitude
+LET total = 0
+LET interior = 0
+WHILE current > 0 REPEAT
+    LET total = total + current
+    IF current < magnitude THEN
+        IF current >= 2 THEN
+            LET interior = interior + 1
+        ENDIF
+    ENDIF
+    LET current = current - 1
+ENDWHILE
+
+LET next = magnitude + 1
+LET expected = magnitude * next / 2
+IF total != expected THEN
+    GOTO failed
+ENDIF
+LET expected_interior = 0
+IF magnitude > 2 THEN
+    LET expected_interior = magnitude - 2
+ENDIF
+IF interior != expected_interior THEN
+    GOTO failed
+ENDIF
+
+# A backward jump repeats the increment exactly twice.
+LET visits = 0
+LABEL count_visit
+LET visits = visits + 1
+IF visits < 2 THEN
+    GOTO count_visit
+ENDIF
+IF visits == 2 THEN
+    GOTO skip_assignment
+ENDIF
+GOTO failed
+
+# A forward jump skips the first assignment, leaving the slot at zero.
+LET skipped = 99
+LABEL skip_assignment
+IF skipped != 0 THEN
+    GOTO failed
+ENDIF
+
+# Check precedence, associativity, and signed RV32 arithmetic.
+IF 2 + 3 * 4 != 14 THEN
+    GOTO failed
+ENDIF
+IF 8 - 3 - 1 != 4 THEN
+    GOTO failed
+ENDIF
+IF -7 / 2 != -3 THEN
+    GOTO failed
+ENDIF
+LET minimum = -2147483648
+IF 2147483647 + 1 != minimum THEN
+    GOTO failed
+ENDIF
+IF minimum / -1 != minimum THEN
+    GOTO failed
+ENDIF
+IF 5 / 0 != -1 THEN
+    GOTO failed
+ENDIF
+
+PRINT "Sum"
+PRINT total
+PRINT "Interior terms"
+PRINT interior
+PRINT "Backward jump count"
+PRINT visits
+PRINT "PASS"
+GOTO done
+
+LABEL failed
+PRINT "FAIL"
+LABEL done
